@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brújula digital · Curso virtual de alfabetización digital</title>
+<meta name="description" content="Curso virtual piloto de alfabetización digital y herramientas interactivas para nivel medio superior. Aprende a buscar, crear y convivir en el mundo digital.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#143329;        /* deep pine: nav, headings on light */
+    --ink-soft:#1d4a3a;
+    --green:#4FA62A;      /* vibrant grass: primary accent */
+    --green-d:#3C841A;
+    --amber:#EC9A2E;      /* warm accent: session markers, CTA */
+    --paper:#F5F7F2;      /* page background */
+    --card:#FFFFFF;
+    --mint:#EAF3E2;       /* soft callout fill */
+    --muted:#576a60;      /* secondary text */
+    --line:#E0E6DC;       /* hairlines */
+    --ink-rev:#F3F7EF;    /* text on dark */
+    --shadow:0 1px 2px rgba(20,51,41,.05), 0 8px 28px rgba(20,51,41,.07);
+    --radius:16px;
+    --maxw:1180px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Inter",system-ui,-apple-system,sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  h1,h2,h3,h4{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.12;letter-spacing:-.01em;color:var(--ink)}
+  a{color:var(--green-d);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .eyebrow{
+    font-family:"Space Mono",monospace;font-size:.74rem;letter-spacing:.18em;
+    text-transform:uppercase;color:#A85E14;font-weight:700;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+  /* ---------- App layout ---------- */
+  .shell{display:grid;grid-template-columns:280px 1fr;gap:0;max-width:var(--maxw);margin:0 auto}
+  /* ---------- Sidebar / learning path ---------- */
+  .rail{
+    position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+    padding:30px 20px 30px 22px;border-right:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .mark{width:34px;height:34px;flex:none}
+  .brand b{font-family:"Bricolage Grotesque";font-size:1.12rem;color:var(--ink);letter-spacing:-.02em}
+  .rail .kicker{font-family:"Space Mono",monospace;font-size:.66rem;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin:0 0 26px 44px}
+  .path{list-style:none;position:relative;margin-left:6px}
+  .path::before{content:"";position:absolute;left:11px;top:8px;bottom:18px;width:2px;background:var(--line)}
+  .path li{position:relative;padding:0 0 4px 0}
+  .path a{
+    display:flex;gap:14px;align-items:flex-start;padding:9px 10px 9px 0;
+    color:var(--muted);font-size:.93rem;font-weight:500;border-radius:10px;
+    text-decoration:none;transition:color .18s;
+  }
+  .path a .dot{
+    width:24px;height:24px;flex:none;border-radius:50%;background:var(--card);
+    border:2px solid var(--line);display:grid;place-items:center;z-index:1;
+    font-family:"Space Mono",monospace;font-size:.66rem;color:var(--muted);transition:all .2s;
+  }
+  .path a:hover{color:var(--ink)}
+  .path a.active{color:var(--ink);font-weight:700}
+  .path a.active .dot{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 0 0 5px rgba(79,166,42,.14)}
+  .path a .lbl small{display:block;font-family:"Space Mono",monospace;font-size:.62rem;letter-spacing:.08em;color:var(--amber);text-transform:uppercase;font-weight:700;margin-top:2px}
+
+  /* ---------- Main column ---------- */
+  main{min-width:0;padding-bottom:60px}
+  section{scroll-margin-top:64px;padding:46px 38px}
+  section + section{border-top:1px solid var(--line)}
+  .sec-head{margin-bottom:22px}
+  .sec-head h2{font-size:clamp(1.6rem,3.2vw,2.3rem);margin-top:8px}
+  .lead{font-size:1.12rem;color:var(--ink-soft);max-width:62ch}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:radial-gradient(120% 120% at 88% 8%, #1d4a3a 0%, #143329 55%, #0f2a21 100%);
+    color:var(--ink-rev);border:none;position:relative;overflow:hidden;
+    padding:54px 38px 48px;
+  }
+  .hero::after{ /* compass path motif */
+    content:"";position:absolute;right:-90px;top:-90px;width:380px;height:380px;
+    background:
+      radial-gradient(circle, transparent 67%, rgba(236,154,46,.32) 68%, transparent 70%),
+      radial-gradient(circle, transparent 49%, rgba(243,247,239,.14) 50%, transparent 52%),
+      radial-gradient(circle, transparent 30%, rgba(79,166,42,.40) 31%, transparent 33%);
+    border-radius:50%;pointer-events:none;
+  }
+  .hero h1{color:#fff;font-size:clamp(2.5rem,6.4vw,4.3rem);font-weight:800;letter-spacing:-.03em}
+  .hero .tag{font-size:1.2rem;color:#cfe0c6;max-width:46ch;margin:16px 0 8px}
+  .hero .sub{font-family:"Space Mono",monospace;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:700}
+  .facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 30px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(243,247,239,.08);
+    border:1px solid rgba(243,247,239,.18);color:#eaf3e2;border-radius:999px;
+    padding:8px 15px;font-size:.86rem;font-weight:500;
+  }
+  .chip b{color:#fff;font-weight:700}
+  .cta{
+    display:inline-flex;align-items:center;gap:10px;background:var(--amber);color:#241404;
+    font-weight:700;padding:14px 26px;border-radius:999px;font-size:1rem;
+    box-shadow:0 8px 22px rgba(236,154,46,.34);transition:transform .15s, box-shadow .15s;
+    font-family:"Inter";
+  }
+  .cta:hover{transform:translateY(-2px);text-decoration:none;box-shadow:0 12px 28px rgba(236,154,46,.42)}
+  .cta svg{width:18px;height:18px}
+
+  /* ---------- Cards & callouts ---------- */
+  .objetivo{
+    background:var(--mint);border-left:4px solid var(--green);border-radius:0 12px 12px 0;
+    padding:16px 20px;margin:4px 0 22px;font-size:1.02rem;
+  }
+  .objetivo b{color:var(--green-d)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .card h4{font-size:1.06rem;margin-bottom:4px;display:flex;align-items:center;gap:9px}
+  .card h4 .pin{width:9px;height:9px;border-radius:50%;flex:none}
+  .card .role{font-family:"Space Mono",monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;display:block}
+  .res{list-style:none}
+  .res li{padding:11px 0;border-top:1px dashed var(--line);display:flex;gap:12px;align-items:flex-start}
+  .res li:first-child{border-top:none}
+  .res .type{
+    font-family:"Space Mono",monospace;font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 8px;border-radius:6px;flex:none;margin-top:2px;color:#fff;min-width:62px;text-align:center;
+  }
+  .t-lec{background:#5b7cc4}.t-vid{background:#cf5b6e}.t-her{background:var(--green)}.t-sit{background:var(--amber);color:#241404}
+  .res .rx{font-size:.93rem}
+  .res .rx b{display:block;color:var(--ink);font-weight:600}
+  .res .rx span{color:var(--muted);font-size:.85rem}
+
+  .practica{margin-top:18px;background:#fff;border:1px dashed var(--green);border-radius:12px;padding:14px 18px;font-size:.96rem}
+  .practica .eyebrow{color:var(--green-d)}
+
+  .content-list{margin:14px 0 6px;padding-left:0;list-style:none}
+  .content-list li{position:relative;padding:7px 0 7px 28px;color:var(--ink-soft)}
+  .content-list li::before{content:"";position:absolute;left:4px;top:15px;width:8px;height:8px;border-radius:2px;background:var(--green);transform:rotate(45deg)}
+  .content-list li b{color:var(--ink)}
+
+  /* ---------- Session number badge ---------- */
+  .snum{font-family:"Bricolage Grotesque";font-size:2.6rem;font-weight:800;color:var(--amber);line-height:1;letter-spacing:-.04em}
+
+  /* ---------- Rubric table ---------- */
+  .tablewrap{overflow-x:auto;margin-top:18px;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:.9rem;background:#fff}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--ink);color:#fff;font-family:"Inter";font-weight:600;font-size:.82rem;letter-spacing:.01em}
+  tbody th{background:var(--mint);color:var(--ink);font-weight:700;width:26%}
+  tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+  .pts{font-family:"Space Mono",monospace;color:var(--green-d);font-weight:700}
+
+  /* ---------- Value proposition ---------- */
+  #valor{background:linear-gradient(160deg,#15382c,#0f2a21);color:var(--ink-rev)}
+  #valor h2{color:#fff}
+  #valor .eyebrow{color:var(--amber)}
+  #valor .lead{color:#cfe0c6}
+  .vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:24px}
+  .vcard{background:rgba(243,247,239,.055);border:1px solid rgba(243,247,239,.16);border-radius:14px;padding:20px 22px}
+  .vcard .vn{font-family:"Space Mono",monospace;color:var(--amber);font-weight:700;font-size:.8rem;letter-spacing:.1em}
+  .vcard h4{color:#fff;margin:8px 0 6px;font-size:1.08rem}
+  .vcard p{color:#c3d4ba;font-size:.93rem}
+
+  /* ---------- Closing quiz ---------- */
+  .quiz{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 24px 26px;box-shadow:var(--shadow);margin-top:10px}
+  .q{padding:20px 0;border-top:1px solid var(--line)}
+  .q:first-child{border-top:none}
+  .q .qh{font-weight:700;color:var(--ink);margin-bottom:12px;display:flex;gap:10px}
+  .q .qh .qi{font-family:"Space Mono",monospace;color:var(--amber);font-weight:700;flex:none}
+  .opt{display:block;position:relative;margin:8px 0;cursor:pointer}
+  .opt input{position:absolute;opacity:0}
+  .opt .box{
+    display:flex;gap:12px;align-items:center;padding:11px 15px;border:1.5px solid var(--line);
+    border-radius:11px;transition:all .15s;font-size:.95rem;background:#fff;
+  }
+  .opt .box .letter{font-family:"Space Mono",monospace;font-weight:700;color:var(--muted);flex:none}
+  .opt:hover .box{border-color:var(--green)}
+  .opt input:checked + .box{border-color:var(--green);background:var(--mint)}
+  .opt input:focus-visible + .box{outline:3px solid rgba(79,166,42,.4);outline-offset:2px}
+  .q.answered .opt .box{cursor:default}
+  .q.answered .opt.correct .box{border-color:var(--green);background:#e4f3da}
+  .q.answered .opt.correct .letter{color:var(--green-d)}
+  .q.answered .opt.wrong .box{border-color:#d98a96;background:#fbecee}
+  .fb{margin-top:10px;font-size:.9rem;padding:9px 14px;border-radius:9px;display:none}
+  .q.answered .fb{display:block}
+  .fb.ok{background:#e4f3da;color:#2f6b16}.fb.no{background:#fbecee;color:#9e3543}
+  .quizbtn{margin-top:22px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .btn{font-family:"Inter";font-weight:700;border:none;cursor:pointer;border-radius:999px;padding:13px 26px;font-size:.98rem;transition:transform .15s}
+  .btn-primary{background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(79,166,42,.28)}
+  .btn-primary:hover{transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--green-d);border:1.5px solid var(--green)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+  .result{display:none;margin-top:26px;text-align:center;padding:30px 20px;background:var(--mint);border-radius:var(--radius)}
+  .result.show{display:block;animation:pop .5s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+  .score{font-family:"Bricolage Grotesque";font-size:2.4rem;font-weight:800;color:var(--ink)}
+  .score b{color:var(--green-d)}
+  .badge{width:170px;height:170px;margin:14px auto 6px;display:block}
+  .result .rmsg{max-width:48ch;margin:6px auto 0;color:var(--ink-soft)}
+
+  /* ---------- Refs & footer ---------- */
+  #referencias .ref{font-size:.86rem;color:var(--ink-soft);padding-left:1.6em;text-indent:-1.6em;margin-bottom:11px;line-height:1.5}
+  #referencias .ref i{font-style:italic}
+  footer{background:var(--ink);color:#a7bdaf;padding:30px 38px;font-size:.84rem}
+  footer b{color:#fff;font-family:"Bricolage Grotesque"}
+  footer .note{margin-top:8px;max-width:70ch}
+
+  /* ---------- Mobile nav ---------- */
+  .topbar{display:none}
+  @media (max-width:880px){
+    .shell{grid-template-columns:1fr}
+    .rail{display:none}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      position:sticky;top:0;z-index:40;background:rgba(245,247,242,.96);backdrop-filter:blur(8px);
+      border-bottom:1px solid var(--line);padding:12px 18px;
+    }
+    .topbar .brand b{font-size:1rem}
+    .menubtn{background:var(--ink);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:600;font-family:"Inter";cursor:pointer;font-size:.85rem}
+    .drawer{display:none;position:sticky;top:53px;z-index:39;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px}
+    .drawer.open{display:block}
+    .drawer a{display:block;padding:11px 8px;color:var(--ink);border-bottom:1px solid var(--line);font-weight:500;font-size:.95rem}
+    .drawer a:last-child{border-bottom:none}
+    .drawer a span{font-family:"Space Mono",monospace;color:var(--amber);font-size:.7rem;margin-right:8px}
+    section{padding:38px 22px}
+    .hero{padding:42px 22px}
+    .grid2,.vgrid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  }
+  :focus-visible{outline:3px solid rgba(79,166,42,.5);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- compass mark reused -->
+<svg width="0" height="0" style="position:absolute"><symbol id="compass" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 7 L24 20 L20 33 L16 20 Z" fill="currentColor"/><circle cx="20" cy="20" r="2.6" fill="#fff"/></symbol></svg>
+
+<div class="topbar">
+  <div class="brand"><svg class="mark" style="color:var(--green)"><use href="#compass"/></svg><b>Brújula digital</b></div>
+  <button class="menubtn" id="menubtn" aria-expanded="false" aria-controls="drawer">Contenido ▾</button>
+</div>
+<nav class="drawer" id="drawer" aria-label="Secciones del curso">
+  <a href="#inicio"><span>00</span>Presentación</a>
+  <a href="#metodologia"><span>01</span>Metodología</a>
+  <a href="#sesion-1"><span>S1</span>Buscar y evaluar</a>
+  <a href="#sesion-2"><span>S2</span>Crear y comunicar</a>
+  <a href="#sesion-3"><span>S3</span>Convivir en línea</a>
+  <a href="#actividad"><span>★</span>Actividad final</a>
+  <a href="#valor"><span>◆</span>Propuesta de valor</a>
+  <a href="#cierre"><span>✓</span>Cierre del curso</a>
+</nav>
+
+<div class="shell">
+  <!-- ============ SIDEBAR: ruta de aprendizaje ============ -->
+  <aside class="rail" aria-label="Ruta de aprendizaje">
+    <div class="brand"><svg class="mark" style="color:var(--green)"><use href="#compass"/></svg><b>Brújula digital</b></div>
+    <p class="kicker">Ruta de aprendizaje</p>
+    <ul class="path" id="path">
+      <li><a href="#inicio"><span class="dot">00</span><span class="lbl">Presentación</span></a></li>
+      <li><a href="#metodologia"><span class="dot">01</span><span class="lbl">Metodología de trabajo</span></a></li>
+      <li><a href="#sesion-1"><span class="dot">S1</span><span class="lbl">Buscar y evaluar<small>Sesión 1</small></span></a></li>
+      <li><a href="#sesion-2"><span class="dot">S2</span><span class="lbl">Crear y comunicar<small>Sesión 2</small></span></a></li>
+      <li><a href="#sesion-3"><span class="dot">S3</span><span class="lbl">Convivir en línea<small>Sesión 3</small></span></a></li>
+      <li><a href="#actividad"><span class="dot">★</span><span class="lbl">Actividad de aprendizaje</span></a></li>
+      <li><a href="#valor"><span class="dot">◆</span><span class="lbl">Propuesta de valor</span></a></li>
+      <li><a href="#cierre"><span class="dot">✓</span><span class="lbl">Cierre del curso</span></a></li>
+    </ul>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <!-- HERO / PRESENTACIÓN -->
+    <section id="inicio" class="hero">
+      <p class="sub">Curso virtual piloto · Nivel medio superior</p>
+      <h1>Brújula digital</h1>
+      <p class="tag">Aprende a <b style="color:#fff">buscar</b>, <b style="color:#fff">crear</b> y <b style="color:#fff">convivir</b> en el mundo digital con criterio, creatividad y responsabilidad.</p>
+      <div class="facts">
+        <span class="chip">🎓 <b>Nivel</b> medio superior</span>
+        <span class="chip">🧭 <b>3</b> sesiones (~2 h c/u)</span>
+        <span class="chip">🔀 Modalidad <b>mixta</b></span>
+        <span class="chip">🆓 Herramientas <b>gratuitas</b></span>
+      </div>
+      <a class="cta" href="#metodologia">Comenzar el recorrido
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <!-- PRESENTACIÓN (texto) -->
+    <section id="presentacion">
+      <div class="sec-head"><p class="eyebrow">Presentación del curso</p>
+        <h2>Una brújula para orientarte en lo digital</h2></div>
+      <p class="lead">Vivimos rodeados de pantallas, pero usarlas bien no es lo mismo que usarlas mucho. <em>Brújula digital</em> es un curso pensado para que, como estudiante de bachillerato, conviertas tu uso cotidiano de la tecnología en una verdadera capacidad para aprender, comunicar y participar.</p>
+      <ul class="content-list" style="margin-top:18px">
+        <li><b>Objetivo general.</b> Desarrollar la alfabetización digital del estudiante para que busque y evalúe información, cree y comunique contenidos con herramientas interactivas, y participe en entornos en línea de forma segura y ética.</li>
+        <li><b>¿A quién está dirigido?</b> A estudiantes de nivel medio superior, con o sin experiencia previa; solo necesitas un dispositivo con conexión a internet.</li>
+        <li><b>Al terminar serás capaz de…</b> distinguir información confiable de la que no lo es, producir un mensaje digital claro y original, y cuidar tu identidad y bienestar en línea.</li>
+      </ul>
+    </section>
+
+    <!-- METODOLOGÍA -->
+    <section id="metodologia">
+      <div class="sec-head"><p class="eyebrow">Cómo vamos a trabajar</p>
+        <h2>Metodología de trabajo</h2></div>
+      <p class="lead">El curso se apoya en el <b>aprendizaje mixto</b>: combina el acompañamiento del docente con el trabajo autónomo en línea. Cada sesión sigue el mismo ritmo de tres pasos.</p>
+      <div class="grid2">
+        <div class="card">
+          <span class="role">El ritmo de cada sesión</span>
+          <ul class="content-list" style="margin-top:0">
+            <li><b>Explora.</b> Lees y observas el contenido central de la sesión.</li>
+            <li><b>Practica.</b> Resuelves una actividad breve para aplicar lo aprendido.</li>
+            <li><b>Profundiza.</b> Consultas recursos de apoyo y de ampliación a tu ritmo.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="role">Evaluación y acuerdos</span>
+          <ul class="content-list" style="margin-top:0">
+            <li><b>Participación</b> en las prácticas de cada sesión.</li>
+            <li><b>Actividad final</b> integradora, evaluada con rúbrica.</li>
+            <li><b>Convivencia digital:</b> respeto, citar fuentes y cuidar la privacidad propia y ajena.</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:18px;color:var(--muted);font-size:.95rem">Sigue las paradas de la <b>ruta de aprendizaje</b> en el orden propuesto. Puedes avanzar a tu ritmo y volver a cualquier sesión cuando lo necesites.</p>
+    </section>
+
+    <!-- SESIÓN 1 -->
+    <section id="sesion-1">
+      <div class="sec-head">
+        <p class="eyebrow">Sesión 01 · ~120 min</p>
+        <div style="display:flex;gap:16px;align-items:baseline"><span class="snum">01</span><h2>Buscar y evaluar: información que sí vale</h2></div>
+      </div>
+      <div class="objetivo"><b>Objetivo de la sesión.</b> Que busques información de manera eficaz y evalúes su credibilidad antes de usarla o compartirla.</div>
+      <ul class="content-list">
+        <li><b>¿Qué es la alfabetización digital?</b> Mucho más que manejar aparatos: es saber acceder, comprender, evaluar, crear y comunicar información.</li>
+        <li><b>Buscar mejor.</b> Palabras clave precisas, comillas para frases exactas, filtros por fecha y tipo de fuente.</li>
+        <li><b>Evaluar fuentes.</b> Cinco preguntas clave: ¿quién lo dice (autoría)?, ¿cuándo?, ¿con qué evidencia?, ¿con qué intención?, ¿lo confirman otras fuentes?</li>
+        <li><b>Desinformación.</b> Qué son las noticias falsas, cómo se propagan y cómo verificarlas con sitios de <em>fact-checking</em>.</li>
+      </ul>
+      <div class="grid2">
+        <div class="card">
+          <h4><span class="pin" style="background:var(--green)"></span>Para reforzar</h4>
+          <span class="role">Repasa lo esencial de la sesión</span>
+          <ul class="res">
+            <li><span class="type t-sit">Sitio</span><span class="rx"><b>Verifica antes de compartir</b><span>Guía rápida de verificación de noticias (verificadores en español).</span></span></li>
+            <li><span class="type t-vid">Video</span><span class="rx"><b>¿Cómo detectar una noticia falsa?</b><span>Video introductorio de 5 minutos con ejemplos.</span></span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="pin" style="background:var(--amber)"></span>Para profundizar</h4>
+          <span class="role">Amplía y fundamenta</span>
+          <ul class="res">
+            <li><span class="type t-lec">Lectura</span><span class="rx"><b>Area Moreira (2010)</b><span>Por qué formar en competencias informacionales y digitales. <a href="https://doi.org/10.7238/rusc.v7i2.976" target="_blank" rel="noopener">Abrir lectura ↗</a></span></span></li>
+            <li><span class="type t-her">Herram.</span><span class="rx"><b>Buscador académico</b><span>Practica búsquedas en Google Académico y compara resultados.</span></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="practica"><p class="eyebrow">Practica</p><p style="margin-top:6px">Elige una noticia que hayas visto en redes esta semana y aplícale las cinco preguntas de evaluación. Escribe en dos líneas si la considerarías confiable y por qué.</p></div>
+    </section>
+
+    <!-- SESIÓN 2 -->
+    <section id="sesion-2">
+      <div class="sec-head">
+        <p class="eyebrow">Sesión 02 · ~120 min</p>
+        <div style="display:flex;gap:16px;align-items:baseline"><span class="snum">02</span><h2>Crear y comunicar: tu mensaje en formato digital</h2></div>
+      </div>
+      <div class="objetivo"><b>Objetivo de la sesión.</b> Que crees un producto digital (imagen, presentación o infografía) y comuniques una idea de forma clara, multimodal y respetuosa de los derechos de autor.</div>
+      <ul class="content-list">
+        <li><b>Herramientas interactivas.</b> Procesadores de texto, presentaciones, y editores visuales como Canva o Genially para crear sin ser diseñador.</li>
+        <li><b>Comunicar con claridad.</b> Una idea por diapositiva, jerarquía visual, texto breve y apoyos gráficos.</li>
+        <li><b>Lenguaje multimodal.</b> Combinar texto, imagen, color y sonido para que el mensaje se entienda mejor.</li>
+        <li><b>Uso ético de contenidos.</b> Derechos de autor, licencias Creative Commons y cómo dar crédito a las fuentes.</li>
+      </ul>
+      <div class="grid2">
+        <div class="card">
+          <h4><span class="pin" style="background:var(--green)"></span>Para reforzar</h4>
+          <span class="role">Repasa lo esencial de la sesión</span>
+          <ul class="res">
+            <li><span class="type t-her">Herram.</span><span class="rx"><b>Primeros pasos en Canva</b><span>Tutorial guiado para crear tu primera infografía.</span></span></li>
+            <li><span class="type t-sit">Sitio</span><span class="rx"><b>Buscador de imágenes libres</b><span>Encuentra imágenes con licencia Creative Commons para reutilizar.</span></span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="pin" style="background:var(--amber)"></span>Para profundizar</h4>
+          <span class="role">Amplía y fundamenta</span>
+          <ul class="res">
+            <li><span class="type t-lec">Lectura</span><span class="rx"><b>Gutiérrez-Martín y Tyner (2012)</b><span>Alfabetización mediática y competencia digital. <a href="https://doi.org/10.3916/C38-2012-02-03" target="_blank" rel="noopener">Abrir lectura ↗</a></span></span></li>
+            <li><span class="type t-lec">Lectura</span><span class="rx"><b>Ferrés y Piscitelli (2012)</b><span>Dimensiones de la competencia mediática. <a href="https://doi.org/10.3916/C38-2012-02-08" target="_blank" rel="noopener">Abrir lectura ↗</a></span></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="practica"><p class="eyebrow">Practica</p><p style="margin-top:6px">Crea una infografía de una sola página sobre un tema que domines. Incluye un título claro, tres ideas y al menos una imagen con su crédito correspondiente.</p></div>
+    </section>
+
+    <!-- SESIÓN 3 -->
+    <section id="sesion-3">
+      <div class="sec-head">
+        <p class="eyebrow">Sesión 03 · ~120 min</p>
+        <div style="display:flex;gap:16px;align-items:baseline"><span class="snum">03</span><h2>Convivir: seguridad, identidad y ética digital</h2></div>
+      </div>
+      <div class="objetivo"><b>Objetivo de la sesión.</b> Que gestiones tu identidad y seguridad en línea y participes en entornos digitales de forma ética, crítica y responsable.</div>
+      <ul class="content-list">
+        <li><b>Huella digital.</b> Qué rastro dejas en internet y cómo cuidar tu reputación a futuro.</li>
+        <li><b>Seguridad básica.</b> Contraseñas largas y únicas, verificación en dos pasos y privacidad en redes.</li>
+        <li><b>Netiqueta y bienestar.</b> Convivencia respetuosa, prevención del ciberacoso y manejo del tiempo en pantalla.</li>
+        <li><b>Pensamiento crítico.</b> Cómo los algoritmos deciden lo que ves y por qué conviene cuestionarlo.</li>
+      </ul>
+      <div class="grid2">
+        <div class="card">
+          <h4><span class="pin" style="background:var(--green)"></span>Para reforzar</h4>
+          <span class="role">Repasa lo esencial de la sesión</span>
+          <ul class="res">
+            <li><span class="type t-sit">Sitio</span><span class="rx"><b>Checklist de seguridad digital</b><span>Lista breve para revisar la privacidad de tus cuentas.</span></span></li>
+            <li><span class="type t-vid">Video</span><span class="rx"><b>Molinari, A. (2011)</b><span><em>Let's bridge the digital divide!</em> <a href="https://www.ted.com/talks/aleph_molinari_let_s_bridge_the_digital_divide" target="_blank" rel="noopener">Ver charla TED ↗</a></span></span></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="pin" style="background:var(--amber)"></span>Para profundizar</h4>
+          <span class="role">Amplía y fundamenta</span>
+          <ul class="res">
+            <li><span class="type t-vid">Video</span><span class="rx"><b>Nice, C. (2017)</b><span>Consecuencias inesperadas de la tecnología. <a href="https://www.ted.com/talks/chuck_nice_a_funny_look_at_the_unintended_consequences_of_technology" target="_blank" rel="noopener">Ver charla TED ↗</a></span></span></li>
+            <li><span class="type t-lec">Lectura</span><span class="rx"><b>Romero Zúnica (2011)</b><span>Accesibilidad, TIC y educación: incluir a todas las personas.</span></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="practica"><p class="eyebrow">Practica</p><p style="margin-top:6px">Haz una pequeña auditoría de tu huella digital: busca tu nombre en internet, revisa la privacidad de una de tus redes y anota una mejora que aplicarás hoy.</p></div>
+    </section>
+
+    <!-- ACTIVIDAD FINAL -->
+    <section id="actividad">
+      <div class="sec-head"><p class="eyebrow">Actividad de aprendizaje · cierre de la sesión 3</p>
+        <h2>Proyecto integrador: campaña de ciudadanía digital</h2></div>
+      <p class="lead">Crea un producto digital —infografía, video corto o presentación interactiva— dirigido a otras y otros jóvenes que enseñe <b>una buena práctica</b> de ciudadanía digital. Tu trabajo debe integrar lo aprendido en las tres sesiones: información verificada, comunicación clara y enfoque ético.</p>
+      <ul class="content-list" style="margin-top:16px">
+        <li><b>Formato.</b> Libre y digital (Canva, Genially, video o presentación). Duración o extensión breve.</li>
+        <li><b>Debe incluir.</b> Un mensaje central, datos verificados con su fuente citada y un llamado a la acción.</li>
+        <li><b>Entrega.</b> Comparte el enlace o el archivo de tu producto al finalizar la sesión.</li>
+      </ul>
+      <p class="eyebrow" style="margin-top:26px;color:var(--green-d)">Rúbrica de evaluación</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Criterio</th><th>Excelente</th><th>Satisfactorio</th><th>En desarrollo</th></tr></thead>
+          <tbody>
+            <tr><th>Dominio del contenido <span class="pts">(25 pts)</span></th><td>La práctica es correcta, pertinente y bien fundamentada.</td><td>La práctica es correcta con algún detalle por afinar.</td><td>El contenido es impreciso o poco claro.</td></tr>
+            <tr><th>Comunicación y diseño <span class="pts">(25 pts)</span></th><td>Mensaje claro, jerarquía visual y formato multimodal logrado.</td><td>Se entiende, con aspectos de diseño mejorables.</td><td>El mensaje es confuso o sobrecargado.</td></tr>
+            <tr><th>Uso ético de fuentes <span class="pts">(20 pts)</span></th><td>Datos verificados y todas las fuentes citadas con crédito.</td><td>Cita fuentes con omisiones menores.</td><td>No verifica ni cita las fuentes.</td></tr>
+            <tr><th>Originalidad <span class="pts">(15 pts)</span></th><td>Propuesta creativa y propia.</td><td>Propuesta correcta pero convencional.</td><td>Copia o reproduce sin aporte propio.</td></tr>
+            <tr><th>Aspectos técnicos <span class="pts">(15 pts)</span></th><td>El producto funciona y se comparte sin errores.</td><td>Funciona con fallos menores.</td><td>El enlace o archivo no funciona.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROPUESTA DE VALOR -->
+    <section id="valor">
+      <div class="sec-head"><p class="eyebrow">Por qué este curso es diferente</p>
+        <h2>Propuesta de valor</h2></div>
+      <p class="lead">Muchos cursos enseñan a usar una herramienta. <em>Brújula digital</em> forma criterio: integra tecnología, comunicación y ética en un mismo eje, para que el estudiante no solo sepa <em>cómo</em>, sino también <em>para qué</em>.</p>
+      <div class="vgrid">
+        <div class="vcard"><span class="vn">01</span><h4>Un eje integrado</h4><p>Reúne alfabetización digital, herramientas interactivas y ciudadanía en línea, en lugar de tratarlas por separado.</p></div>
+        <div class="vcard"><span class="vn">02</span><h4>Aprender haciendo</h4><p>Enfoque por proyectos: cada sesión termina en una práctica y el curso, en un producto digital real.</p></div>
+        <div class="vcard"><span class="vn">03</span><h4>Pensado para el bachillerato</h4><p>Lenguaje cercano, casos cotidianos y ejemplos relevantes para las y los adolescentes.</p></div>
+        <div class="vcard"><span class="vn">04</span><h4>Accesible y de bajo costo</h4><p>Funciona con herramientas gratuitas y pocos recursos: optimizar lo disponible con creatividad (Wojcicki e Izumi, 2016).</p></div>
+        <div class="vcard"><span class="vn">05</span><h4>Forma ciudadanía, no solo destreza</h4><p>Promueve pensamiento crítico, seguridad y ética digital, no únicamente el manejo técnico de aplicaciones.</p></div>
+        <div class="vcard"><span class="vn">06</span><h4>Diseño inclusivo</h4><p>Recursos navegables, accesibles y a tu ritmo, para que ningún estudiante quede atrás.</p></div>
+      </div>
+    </section>
+
+    <!-- CIERRE INTERACTIVO -->
+    <section id="cierre">
+      <div class="sec-head"><p class="eyebrow">Cierre del curso · autoevaluación</p>
+        <h2>Comprueba tu brújula</h2></div>
+      <p class="lead">Responde estas seis preguntas para repasar lo aprendido. Al terminar obtendrás tu resultado y desbloquearás tu <b>insignia de finalización</b>.</p>
+
+      <div class="quiz" id="quiz" aria-label="Autoevaluación final"></div>
+
+      <div class="quizbtn">
+        <button class="btn btn-primary" id="check" disabled>Ver mi resultado</button>
+        <button class="btn btn-ghost" id="reset" style="display:none">Intentar de nuevo</button>
+        <span id="progress" style="color:var(--muted);font-size:.88rem"></span>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        <svg class="badge" viewBox="0 0 120 120" id="badgeSvg" role="img" aria-label="Insignia Brújula Digital">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FA62A"/><stop offset="1" stop-color="#143329"/></linearGradient></defs>
+          <circle cx="60" cy="60" r="54" fill="url(#g)"/>
+          <circle cx="60" cy="60" r="44" fill="none" stroke="#EC9A2E" stroke-width="2.5" stroke-dasharray="4 5"/>
+          <path d="M60 26 L70 60 L60 94 L50 60 Z" fill="#fff"/>
+          <circle cx="60" cy="60" r="6" fill="#EC9A2E"/>
+          <text x="60" y="112" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="#143329" font-weight="700">BRÚJULA DIGITAL</text>
+        </svg>
+        <div class="score" id="scoreTxt"></div>
+        <p class="rmsg" id="rmsg"></p>
+      </div>
+    </section>
+
+    <!-- REFERENCIAS -->
+    <section id="referencias">
+      <div class="sec-head"><p class="eyebrow">Fuentes que sustentan el curso</p><h2>Referencias</h2></div>
+      <p class="ref">Area Moreira, M. (2010). ¿Por qué formar en competencias informacionales y digitales en la educación superior? <i>RUSC. Universities and Knowledge Society Journal, 7</i>(2), 2–5. https://doi.org/10.7238/rusc.v7i2.976</p>
+      <p class="ref">Ferrés, J., y Piscitelli, A. (2012). La competencia mediática: propuesta articulada de dimensiones e indicadores. <i>Comunicar, 19</i>(38), 75–82. https://doi.org/10.3916/C38-2012-02-08</p>
+      <p class="ref">Gutiérrez-Martín, A., y Tyner, K. (2012). Educación para los medios, alfabetización mediática y competencia digital. <i>Comunicar, 19</i>(38), 31–39. https://doi.org/10.3916/C38-2012-02-03</p>
+      <p class="ref">Molinari, A. (2011). <i>Let's bridge the digital divide!</i> [Video]. TED. https://www.ted.com/talks/aleph_molinari_let_s_bridge_the_digital_divide</p>
+      <p class="ref">Nice, C. (2017). <i>A funny look at the unintended consequences of technology</i> [Video]. TED. https://www.ted.com/talks/chuck_nice_a_funny_look_at_the_unintended_consequences_of_technology</p>
+      <p class="ref">Romero Zúnica, R. (2011). <i>Accesibilidad, TIC y educación</i>. Ministerio de Educación de España.</p>
+      <p class="ref">Wojcicki, E., e Izumi, L. (2016). <i>Moonshots in education: Launching blended learning in the classroom</i>. Pacific Research Institute.</p>
+    </section>
+
+    <footer>
+      <b>Brújula digital</b> · Curso virtual piloto de alfabetización digital y herramientas interactivas.
+      <p class="note">Material educativo elaborado para la asignatura Introducción a las tecnologías de la información y la comunicación. Las charlas TED y las lecturas enlazadas pertenecen a sus autores y se citan con fines educativos.</p>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* -------- Quiz data -------- */
+  var QS = [
+    { q:"Al evaluar si una página web es confiable, ¿qué es lo más importante?",
+      o:["Que tenga muchos colores e imágenes","Que indique autoría, fecha y fuentes verificables","Que aparezca primera en el buscador","Que la haya compartido un amigo"],
+      a:1, fb:"La credibilidad depende de quién informa, cuándo y con qué evidencia; no de la apariencia ni del orden en el buscador." },
+    { q:"¿Qué es una noticia falsa (desinformación)?",
+      o:["Una noticia antigua","Información incorrecta o engañosa difundida como verdadera","Cualquier opinión personal","Una noticia escrita en otro idioma"],
+      a:1, fb:"La desinformación es contenido falso o manipulado que circula como si fuera cierto; por eso conviene verificar antes de compartir." },
+    { q:"Antes de usar en tu trabajo una imagen que encontraste en internet, debes…",
+      o:["Usarla sin más: todo en internet es gratis","Verificar su licencia (p. ej., Creative Commons) y dar crédito","Solo cambiarle el color","Descargarla en alta resolución"],
+      a:1, fb:"No todo lo publicado es de uso libre. Revisa la licencia y cita siempre la fuente." },
+    { q:"La alfabetización digital implica, sobre todo…",
+      o:["Solo saber usar dispositivos y aplicaciones","Buscar, crear, comunicar y evaluar información de forma crítica y ética","Tener el celular más reciente","Pasar muchas horas en redes sociales"],
+      a:1, fb:"Va mucho más allá de lo técnico: integra criterio, comunicación y responsabilidad." },
+    { q:"¿Qué es la huella digital?",
+      o:["Una contraseña","El rastro de datos que dejamos con nuestra actividad en línea","Un tipo de virus","Un formato de archivo"],
+      a:1, fb:"Todo lo que haces en línea deja un rastro que conviene cuidar para proteger tu reputación e identidad." },
+    { q:"Una buena práctica de seguridad digital es…",
+      o:["Usar la misma contraseña en todo","Compartir tus contraseñas con amigos de confianza","Usar contraseñas largas y únicas y la verificación en dos pasos","Aceptar todas las solicitudes que recibas"],
+      a:2, fb:"Contraseñas robustas y únicas, más un segundo factor de verificación, protegen tus cuentas." }
+  ];
+  var LETT = ["A","B","C","D"];
+  var quiz = document.getElementById("quiz");
+  var answers = {};
+  var locked = false;
+
+  QS.forEach(function(item, qi){
+    var q = document.createElement("div");
+    q.className = "q"; q.dataset.qi = qi;
+    var h = '<div class="qh"><span class="qi">'+(qi+1)+'.</span><span>'+item.q+'</span></div>';
+    item.o.forEach(function(opt, oi){
+      h += '<label class="opt" data-oi="'+oi+'">'+
+             '<input type="radio" name="q'+qi+'" value="'+oi+'">'+
+             '<span class="box"><span class="letter">'+LETT[oi]+'</span><span>'+opt+'</span></span>'+
+           '</label>';
+    });
+    h += '<div class="fb"></div>';
+    q.innerHTML = h;
+    quiz.appendChild(q);
+  });
+
+  var checkBtn = document.getElementById("check");
+  var resetBtn = document.getElementById("reset");
+  var progress = document.getElementById("progress");
+
+  function updateProgress(){
+    var n = Object.keys(answers).length;
+    progress.textContent = n + " de " + QS.length + " respondidas";
+    checkBtn.disabled = (n < QS.length) || locked;
+  }
+
+  quiz.addEventListener("change", function(e){
+    if(locked) return;
+    var inp = e.target;
+    if(inp && inp.name && inp.name.indexOf("q")===0){
+      answers[inp.name.slice(1)] = parseInt(inp.value,10);
+      updateProgress();
+    }
+  });
+
+  checkBtn.addEventListener("click", function(){
+    if(locked) return;
+    locked = true;
+    var score = 0;
+    QS.forEach(function(item, qi){
+      var qEl = quiz.querySelector('.q[data-qi="'+qi+'"]');
+      qEl.classList.add("answered");
+      var chosen = answers[qi];
+      var fb = qEl.querySelector(".fb");
+      var opts = qEl.querySelectorAll(".opt");
+      opts.forEach(function(o){
+        var oi = parseInt(o.dataset.oi,10);
+        var radio = o.querySelector("input"); radio.disabled = true;
+        if(oi === item.a) o.classList.add("correct");
+        else if(oi === chosen) o.classList.add("wrong");
+      });
+      if(chosen === item.a){ score++; fb.className="fb ok"; fb.textContent="¡Correcto! "+item.fb; }
+      else { fb.className="fb no"; fb.textContent="Respuesta correcta: "+LETT[item.a]+". "+item.fb; }
+    });
+
+    var res = document.getElementById("result");
+    document.getElementById("scoreTxt").innerHTML = "Obtuviste <b>"+score+"</b> de "+QS.length;
+    var msg = document.getElementById("rmsg");
+    if(score === QS.length) msg.textContent = "¡Excelente! Tu brújula digital apunta firme. Has integrado búsqueda crítica, creación responsable y ciudadanía en línea.";
+    else if(score >= 4) msg.textContent = "¡Muy bien! Dominas lo esencial. Repasa los recursos de las preguntas que fallaste para afinar tu rumbo.";
+    else msg.textContent = "Buen comienzo. Vuelve a las sesiones y a los recursos de apoyo; con un repaso afinarás tu brújula.";
+    res.classList.add("show");
+    checkBtn.disabled = true;
+    resetBtn.style.display = "inline-block";
+    res.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  resetBtn.addEventListener("click", function(){
+    locked = false; answers = {};
+    document.querySelectorAll(".q").forEach(function(q){
+      q.classList.remove("answered");
+      q.querySelectorAll(".opt").forEach(function(o){ o.classList.remove("correct","wrong"); });
+      q.querySelectorAll("input").forEach(function(i){ i.disabled=false; i.checked=false; });
+      q.querySelector(".fb").className="fb";
+    });
+    document.getElementById("result").classList.remove("show");
+    resetBtn.style.display="none";
+    updateProgress();
+    document.getElementById("cierre").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  updateProgress();
+
+  /* -------- Scroll-spy for the path rail -------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll("#path a"));
+  var map = {};
+  links.forEach(function(l){ map[l.getAttribute("href").slice(1)] = l; });
+  var ids = Object.keys(map);
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(l){ l.classList.remove("active"); });
+        var active = map[en.target.id];
+        if(active) active.classList.add("active");
+      }
+    });
+  }, { rootMargin:"-45% 0px -50% 0px", threshold:0 });
+  ids.forEach(function(id){ var el=document.getElementById(id); if(el) obs.observe(el); });
+
+  /* -------- Mobile drawer -------- */
+  var mb = document.getElementById("menubtn");
+  var dr = document.getElementById("drawer");
+  if(mb){
+    mb.addEventListener("click", function(){
+      var open = dr.classList.toggle("open");
+      mb.setAttribute("aria-expanded", open ? "true":"false");
+    });
+    dr.addEventListener("click", function(e){ if(e.target.tagName==="A"){ dr.classList.remove("open"); mb.setAttribute("aria-expanded","false"); } });
+  }
+})();
+</script>
+</body>
+</html>
